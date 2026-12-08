@@ -3,8 +3,6 @@ import { posix, win32 } from "path";
 
 import {
   BUDDY_DEPLOYMENT_TARGET,
-  BUDDY_HERMES_SOFTWARE_REPO,
-  BUDDY_PROFILE_FORMAT,
   DOCTOR_COMMAND,
   DOCTOR_DECLARATION_SCHEMA_VERSION,
   DOCTOR_SCOPE_TYPE,
@@ -236,11 +234,6 @@ function personalEnvironmentBuddy(overrides = {}) {
       mount_strategy: NESTED_REPO_STRATEGY,
     },
     runtime: { deployment_target: BUDDY_DEPLOYMENT_TARGET },
-    hermes: {
-      software_repo: BUDDY_HERMES_SOFTWARE_REPO,
-      profile_format: BUDDY_PROFILE_FORMAT,
-      profile_path: "buddy",
-    },
     ...overrides,
   };
 }
@@ -259,10 +252,9 @@ function personalWithBuddy(buddy) {
   return { personal, manifest };
 }
 
-test("validátor přijme Buddyho v Osobním Prostředí s Hermesem z forku (decision 0210)", () => {
+test("validátor přijme Buddyho v Osobním Prostředí (decision 0210)", () => {
   const { personal, manifest } = personalWithBuddy(personalEnvironmentBuddy());
   expect(BUDDY_DEPLOYMENT_TARGET).toBe("owner-personal-environment");
-  expect(BUDDY_HERMES_SOFTWARE_REPO).toBe("Lazurio/hermes-agent");
   expect(validatePersonalState(personal, manifest)).toEqual([]);
 });
 
@@ -283,18 +275,22 @@ test("validátor odmítne Buddyho na dedikované VPS i pole skončeného modelu 
   expect(failures.some((failure) => failure.startsWith("buddy.runtime.github_repo skončilo"))).toBe(true);
 });
 
-test("Buddy bere Hermes z forku Lazurio/hermes-agent, ne přímo z upstreamu", () => {
-  const { personal, manifest } = personalWithBuddy(personalEnvironmentBuddy({
-    hermes: {
-      software_repo: "NousResearch/hermes-agent",
-      profile_format: BUDDY_PROFILE_FORMAT,
-      profile_path: "buddy",
-    },
-  }));
-  expect(validatePersonalState(personal, manifest)).toEqual([
-    "buddy.hermes.software_repo musí být fork Lazurio/hermes-agent (Lazurio decision 0210)",
-  ]);
-});
+// Buddy GEN3 (Hermes Agent) skončil 2026-12-08. Dosavadní instance nesou blok
+// buddy.hermes dál; validátor ho přijme v jakémkoli tvaru a nic nekontroluje.
+for (const [name, hermes] of [
+  ["úplný blok z doby Buddyho GEN3", {
+    software_repo: "Lazurio/hermes-agent",
+    profile_format: "hermes-profile-distribution",
+    profile_path: "buddy",
+  }],
+  ["přímý upstream", { software_repo: "NousResearch/hermes-agent" }],
+  ["neúplný nebo jiný tvar", { profile_format: "anything", extra: true }],
+]) {
+  test(`pozůstatek buddy.hermes (${name}) se přijme a ignoruje`, () => {
+    const { personal, manifest } = personalWithBuddy(personalEnvironmentBuddy({ hermes }));
+    expect(validatePersonalState(personal, manifest)).toEqual([]);
+  });
+}
 
 test("neúplný nebo cizí Buddy binding je vada, ne tichý průchod", () => {
   const { personal, manifest } = personalWithBuddy({ slug: "example-buddy", gbrain_path: "gbrain" });
@@ -302,7 +298,7 @@ test("neúplný nebo cizí Buddy binding je vada, ne tichý průchod", () => {
   expect(partial).toContain("buddy.path musí být buddy");
   expect(partial).toContain("buddy.repository.github_repo musí být explicitní owner/repo");
   expect(partial.some((failure) => failure.startsWith("buddy.runtime.deployment_target"))).toBe(true);
-  expect(partial.some((failure) => failure.startsWith("buddy.hermes.software_repo"))).toBe(true);
+  expect(partial.some((failure) => failure.startsWith("buddy.hermes"))).toBe(false);
   expect(buddyStateIssues(personalEnvironmentBuddy({
     repository: { github_repo: "other/other-buddy", visibility: "private", mount_strategy: NESTED_REPO_STRATEGY },
   }), "example")).toEqual(["Buddy profile repo musí patřit vlastníkovi Personalspace"]);

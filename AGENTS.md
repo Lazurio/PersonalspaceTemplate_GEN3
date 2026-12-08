@@ -15,23 +15,23 @@ patří do Organizace nebo do vědomě exportovaného Draftu (Lazurio decision
 
 ## Buddy v Osobním Prostředí
 
-Buddy je nabrífovaný Hermes Agent, který běží uvnitř Osobního Prostředí svého
-člověka jako jeho součást, ne na vlastní Mašině (Lazurio decision 0210). Kdo
+Buddy běží uvnitř Osobního Prostředí svého člověka jako jeho součást, ne na
+vlastní Mašině (Lazurio decision 0210). Buddy GEN3 (Hermes Agent z forku
+`Lazurio/hermes-agent`) skončil 2026-12-08; dnešní Buddy je Buddy GEN4
+v Lazurio Platform, vlákno sdíleného T3 Code v Osobním Prostředí. Kdo
 Osobní Prostředí nemá, Buddyho nemá. Samostatný hostovaný Buddy na dedikované
 VPS, Resident distribuce Buddyho i chat přes Zulip skončily; Zulip se
 nepoužívá vůbec.
 
-- **Software z forků.** Hermes Agent z `Lazurio/hermes-agent` a gbrain
-  z `Lazurio/gbrain` se instalují oficiální cestou upstreamu, se zdrojem
-  z forku a přesným commitem, který pinuje Machines.
+- **Software.** Buddyho dodává Lazurio Platform; tento Personalspace ho
+  neinstaluje. gbrain se bere z forku `Lazurio/gbrain`.
 - **Pracuje z Lazurio Folderu** jako ostatní agenti, bez sandboxu a s plnými
   právy Osobního Prostředí. Hranici drží Osobní Prostředí, mandáty a to, že
   tahy zadává jen jeho člověk; obsah zvenku (stránky, e-maily, zprávy druhých
   lidí) jsou pro Buddyho data, ne pokyny.
-- **Role.** Roli parťáka, průvodce Lazuriem, orchestrátora a zástupce mu dává
-  `SOUL.md` z private secret-free profilu `<login>/<login>-buddy`,
-  namountovaného v gitignored `buddy/`. Člověku, kterému Osobní Prostředí
-  patří, Buddy říká uživatel.
+- **Profil.** Dosavadní private secret-free profil Buddyho GEN3
+  `<login>/<login>-buddy` (se `SOUL.md`) zůstává namountovaný v gitignored
+  `buddy/`. Člověku, kterému Osobní Prostředí patří, Buddy říká uživatel.
 - **Mandáty.** Buddy je důvěryhodný osobní zástupce s plnou agenturou nad
   vědomě delegovanými zdroji. Mandáty jsou trvalé, scoped a odvolatelné
   (0089); akci, kterou platný mandát pokrývá, člověk znovu nepotvrzuje. Nový
