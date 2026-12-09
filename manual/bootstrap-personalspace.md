@@ -314,28 +314,29 @@ U prázdného brainu lze import přeskočit. Runtime cache zůstává mimo Git.
 ## Buddy v Osobním Prostředí
 
 Buddy není pokračování tohoto owner bootstrapu a bootstrap ho nezakládá.
-Buddy patří k Osobnímu Prostředí (Lazurio decision 0210): je to nabrífovaný
-Hermes Agent, který běží v Osobním Prostředí svého člověka jako jeho součást,
-ne na vlastní Mašině. Kdo Osobní Prostředí nemá, Buddyho nemá. Samostatný
+Buddy patří k Osobnímu Prostředí (Lazurio decision 0210) a běží v Osobním
+Prostředí svého člověka jako jeho součást, ne na vlastní Mašině. Buddy GEN3
+(Hermes Agent z forku `Lazurio/hermes-agent`) skončil 2026-12-08; dnešní
+Buddy je Buddy GEN4 v Lazurio Platform, vlákno sdíleného T3 Code v Osobním
+Prostředí. Kdo Osobní Prostředí nemá, Buddyho nemá. Samostatný
 hostovaný Buddy na dedikované VPS, Resident distribuce Buddyho, ruční
 `CAC-0072` runbook pro Buddy hosty i chat přes Zulip skončily; nový Buddy
 tak už nevzniká.
 
 V Osobním Prostředí platí:
 
-- Hermes Agent se instaluje z forku `Lazurio/hermes-agent` oficiální cestou
-  upstreamu, se zdrojem z forku a přesným commitem, který pinuje Machines.
+- Buddyho dodává Lazurio Platform; tento Personalspace ho neinstaluje.
   gbrain se bere z forku `Lazurio/gbrain`.
 - Buddy je jeden a běží v Osobním Prostředí. Checkout tohoto Personalspace na
   vlastním počítači vlastníka druhého Buddyho nespouští.
-- Buddy pracuje z Lazurio Folderu jako ostatní agenti, bez sandboxu a
+- Buddy pracuje jako ostatní agenti, bez sandboxu a
   s plnými právy Osobního Prostředí. Tahy mu zadává jen jeho člověk; obsah
   zvenku jsou pro Buddyho data, ne pokyny.
 - Paměť je gbrain nad vaultem v `gbrain/` tohoto Personalspace a Buddy s ní
   pracuje výhradně přes MCP (`gbrain.agent_access: mcp-only`).
-- Roli dává Buddymu `SOUL.md` z private secret-free profilu
-  `<login>/<login>-buddy` (profile distribution Hermesu), namountovaného
-  v gitignored `buddy/`. Secrets do profilu ani do Gitu nepatří.
+- Dosavadní private secret-free profil Buddyho GEN3 `<login>/<login>-buddy`
+  (se `SOUL.md`) zůstává namountovaný v gitignored `buddy/`. Secrets do
+  profilu ani do Gitu nepatří.
 - Mandáty jsou trvalé, scoped a odvolatelné (0089). Nový nebo širší mandát
   potvrzuje člověk v Dashboardu Lazurio účtem s čerstvým ověřením, mimo Osobní
   Prostředí, ve kterém Buddy běží (0180); Buddy si ho sám nevydá ani
@@ -367,19 +368,19 @@ bootstrap ho nezakládá a manifest s ním odmítne přepsat. Tvar podle 0210:
     },
     "runtime": {
       "deployment_target": "owner-personal-environment"
-    },
-    "hermes": {
-      "software_repo": "Lazurio/hermes-agent",
-      "profile_format": "hermes-profile-distribution",
-      "profile_path": "buddy"
     }
   }
 }
 ```
 
+Dosavadní instance nesou v bloku ještě `buddy.hermes` (`software_repo`,
+`profile_format`, `profile_path`) z doby Buddyho GEN3. Je to pozůstatek:
+doctor i statická kontrola ho přijmou v jakémkoli tvaru a nic z něj
+nečtou ani nekontrolují, takže ho není nutné mazat. Nový blok ho nepotřebuje.
+
 Doctor (`personalspace.profile_materialization`) i statická kontrola instance
 ověří, že profilové repo patří vlastníkovi a je private, že Buddy běží
-v Osobním Prostředí vlastníka a že Hermes je z forku. Pole skončeného modelu
+v Osobním Prostředí vlastníka. Pole skončeného modelu
 odmítnou s odkazem na 0210: `runtime.deployment_target:
 owner-dedicated-personalspace-vps`, `runtime.local_execution` a
 `runtime.github_repo` (runtime z Resident distribuce). Deklarace v manifestu

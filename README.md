@@ -6,18 +6,18 @@ PR refů a attached surfaces původního pracovního repa; auditní kontrakt dr�
 [`manual/public-readiness-audit.md`](manual/public-readiness-audit.md).
 Personalspace funguje plnohodnotně bez Buddyho a owner bootstrap Buddyho
 nevytváří ani nespouští. Buddy patří k Osobnímu Prostředí (Lazurio decision
-0210): je to nabrífovaný Hermes Agent z forku `Lazurio/hermes-agent`, který
-v Osobním Prostředí svého člověka běží jako jeho součást, s pamětí v gbrainu
-nad vaultem tohoto Personalspace. Kdo Osobní Prostředí nemá, Buddyho nemá.
+0210) a v Osobním Prostředí svého člověka běží jako jeho součást, s pamětí
+v gbrainu nad vaultem tohoto Personalspace. Buddy GEN3 (Hermes Agent z forku
+`Lazurio/hermes-agent`) skončil 2026-12-08; dnešní Buddy je Buddy GEN4
+v Lazurio Platform, vlákno sdíleného T3 Code v Osobním Prostředí. Kdo Osobní Prostředí nemá, Buddyho nemá.
 Samostatný hostovaný Buddy na dedikované VPS, Resident distribuce Buddyho
 i chat přes Zulip skončily.
 
-Buddy je důvěryhodný osobní zástupce svého člověka. Roli mu dává `SOUL.md`
-v private secret-free profilu `<github-login>/<github-login>-buddy`. Mandáty
-jsou trvalé, scoped a odvolatelné; nový nebo širší mandát člověk potvrzuje
-v Dashboardu Lazurio účtem s čerstvým ověřením, mimo Osobní Prostředí, ve
-kterém Buddy běží (Lazurio decisions 0089 a 0180). Buddy si mandát sám
-nevydá ani nerozšíří; denní akce uvnitř platného mandátu nové potvrzení
+Buddy je důvěryhodný osobní zástupce svého člověka. Mandáty jsou trvalé,
+scoped a odvolatelné; nový nebo širší mandát člověk potvrzuje v Dashboardu
+Lazurio účtem s čerstvým ověřením, mimo Osobní Prostředí, ve kterém Buddy
+běží (Lazurio decisions 0089 a 0180). Buddy si mandát sám nevydá ani
+nerozšíří; denní akce uvnitř platného mandátu nové potvrzení
 nepotřebují. Všechny přímé konverzace s Buddym jsou jedna konverzace napříč
 bublinou Lazuria a kanály, jako je Telegram. Spolu s pamětí patří do
 Personalspace; Lazurio ověřuje provoz a obnovitelnost Osobního Prostředí, ne

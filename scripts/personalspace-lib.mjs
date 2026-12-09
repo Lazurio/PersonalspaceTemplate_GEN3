@@ -29,16 +29,15 @@ export const DOCTOR_COMMAND = Object.freeze(["bun", "scripts/doctor-personalspac
  */
 export const PERSONAL_MODULE_PORT_POOL = Object.freeze({ start: 23000, end: 23099 });
 /**
- * Buddy v Osobním Prostředí (Lazurio decision 0210). Buddy je nabrífovaný
- * Hermes Agent z forku `Lazurio/hermes-agent`, který běží uvnitř Osobního
- * Prostředí svého člověka jako jeho součást, ne na vlastní Mašině. Personalspace
- * o něm drží jen deklaraci a secret-free profil v `buddy/` (Hermes profile
- * distribution upstreamu). Samostatný hostovaný Buddy na dedikované VPS
- * a Resident distribuce Buddyho skončily.
+ * Buddy v Osobním Prostředí (Lazurio decision 0210). Buddy běží uvnitř
+ * Osobního Prostředí svého člověka jako jeho součást, ne na vlastní Mašině.
+ * Buddy GEN3 (Hermes Agent z forku `Lazurio/hermes-agent`) skončil 2026-12-08;
+ * dnešní Buddy je Buddy GEN4 v Lazurio Platform, vlákno sdíleného T3 Code
+ * v Osobním Prostředí. Personalspace o něm drží jen deklaraci a secret-free
+ * profil v `buddy/`. Samostatný hostovaný Buddy na dedikované VPS a Resident
+ * distribuce Buddyho skončily.
  */
 export const BUDDY_DEPLOYMENT_TARGET = "owner-personal-environment";
-export const BUDDY_HERMES_SOFTWARE_REPO = "Lazurio/hermes-agent";
-export const BUDDY_PROFILE_FORMAT = "hermes-profile-distribution";
 
 const githubLoginPattern = /^[A-Za-z0-9](?:[A-Za-z0-9-]{0,37}[A-Za-z0-9])?$/;
 const repoNamePattern = /^[A-Za-z0-9_.-]+$/;
@@ -438,9 +437,12 @@ export function validatePersonalState(config, manifest, {
 
 /**
  * Blok `buddy` podle Lazurio decision 0210. Deklaruje, že Buddy běží v Osobním
- * Prostředí vlastníka (`runtime.deployment_target`), že jeho software je Hermes
- * Agent z forku `Lazurio/hermes-agent` a že jeho secret-free profil leží
- * v private repu vlastníka namountovaném v `buddy/`.
+ * Prostředí vlastníka (`runtime.deployment_target`) a že jeho secret-free
+ * profil leží v private repu vlastníka namountovaném v `buddy/`.
+ *
+ * Blok `buddy.hermes` je pozůstatek Buddyho GEN3 (skončil 2026-12-08).
+ * Dosavadní instance ho nesou dál, proto se přijme v jakémkoli tvaru a nic
+ * se z něj nečte ani nekontroluje.
  *
  * Pole skončeného modelu se odmítají, ne tiše přecházejí: deklarace, která by
  * dál tvrdila Buddyho na dedikované VPS, zákaz lokálního běhu nebo runtime
@@ -476,17 +478,10 @@ export function buddyStateIssues(buddy, login) {
   }
   if (buddy.runtime?.github_repo !== undefined) {
     failures.push(
-      "buddy.runtime.github_repo skončilo s Lazurio decision 0210 (Resident distribuce Buddyho skončila; "
-      + "software Buddyho deklaruje buddy.hermes.software_repo); pole odstraň",
+      "buddy.runtime.github_repo skončilo s Lazurio decision 0210 (Resident distribuce Buddyho skončila); "
+      + "pole odstraň",
     );
   }
-  if (buddy.hermes?.software_repo !== BUDDY_HERMES_SOFTWARE_REPO) {
-    failures.push(`buddy.hermes.software_repo musí být fork ${BUDDY_HERMES_SOFTWARE_REPO} (Lazurio decision 0210)`);
-  }
-  if (buddy.hermes?.profile_format !== BUDDY_PROFILE_FORMAT) {
-    failures.push(`buddy.hermes.profile_format musí být ${BUDDY_PROFILE_FORMAT}`);
-  }
-  if (buddy.hermes?.profile_path !== "buddy") failures.push("buddy.hermes.profile_path musí být buddy");
   return failures;
 }
 

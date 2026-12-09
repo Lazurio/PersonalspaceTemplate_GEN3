@@ -303,6 +303,8 @@ test("Buddy v Osobním Prostředí projde materializací, Buddy na dedikované V
       mount_strategy: NESTED_REPO_STRATEGY,
     },
     runtime: { deployment_target: "owner-personal-environment" },
+    // Pozůstatek Buddyho GEN3 (skončil 2026-12-08), který dosavadní instance
+    // nesou dál: doctor ho přijme a nic z něj nekontroluje.
     hermes: {
       software_repo: "Lazurio/hermes-agent",
       profile_format: "hermes-profile-distribution",
