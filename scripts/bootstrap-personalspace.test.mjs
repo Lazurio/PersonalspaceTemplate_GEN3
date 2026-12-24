@@ -16,6 +16,7 @@ import { basename, dirname, join, posix, resolve, win32 } from "node:path";
 
 import { runPersonalspaceDoctor, SELF_CHECK_OWNER } from "./doctor-personalspace-lib.mjs";
 import {
+  DISPLAY_NAME_PLACEHOLDER,
   DOCTOR_COMMAND,
   DOCTOR_DECLARATION_SCHEMA_VERSION,
   DOCTOR_SCOPE_TYPE,
@@ -107,13 +108,17 @@ test("primární checkout: z task worktree adresář nad společným .git, jinak
 // ---- Doctor pod Lazurio Folderem ---------------------------------------------
 
 function namedPersonal() {
+  return personalOf(LOGIN, "Vzorový vlastník");
+}
+
+function personalOf(login, displayName) {
   return {
     schema_version: PERSONAL_SCHEMA_VERSION,
     personal_generation: "gen3",
-    owner: { github_username: LOGIN, display_name: "Vzorový vlastník", type: "human" },
+    owner: { github_username: login, display_name: displayName, type: "human" },
     repository: {
-      github_repo: `${LOGIN}/${LOGIN}_GEN3`,
-      mount_path: `personalspace/${LOGIN}_GEN3`,
+      github_repo: `${login}/${login}_GEN3`,
+      mount_path: `personalspace/${login}_GEN3`,
       visibility: "private",
       mount_strategy: NESTED_REPO_STRATEGY,
     },
@@ -128,7 +133,7 @@ function namedPersonal() {
     workspace_path: "workspace",
     gbrain: {
       path: "gbrain",
-      repository: { github_repo: `${LOGIN}/${LOGIN}-gbrain`, visibility: "private", mount_strategy: NESTED_REPO_STRATEGY },
+      repository: { github_repo: `${login}/${login}-gbrain`, visibility: "private", mount_strategy: NESTED_REPO_STRATEGY },
       software: { github_repo: GBRAIN_SOFTWARE_REPO, install_source: GBRAIN_INSTALL_SOURCE },
       default_shared: false,
       human_editor: "obsidian",
@@ -299,13 +304,21 @@ async function world() {
     if (result.status !== 0) throw new Error(`git ${args.join(" ")}: ${result.stderr}`);
     return result.stdout.trim();
   };
-  // Kopie téhle šablony (i s necommitnutou prací) jako vygenerované private repo.
+  // Kopie tohoto repa (i s necommitnutou prací) jako private repo, které GitHub
+  // právě vygeneroval ze šablony.
   const work = join(base, "template");
   const files = git(repoRoot, "ls-files", "--cached", "--others", "--exclude-standard").split("\n").filter(Boolean);
   for (const file of files) {
     if (!existsSync(join(repoRoot, file))) continue;
     await mkdir(dirname(join(work, file)), { recursive: true });
     await cp(join(repoRoot, file), join(work, file));
+  }
+  // Tyhle testy běží i v pojmenovaném Personalspace, kde bootstrap identitu už
+  // dosadil a kde přibyly vlastní moduly. Tam se oba soubory vrací do stavu ze šablony.
+  if ((await owner(work)).github_username !== OWNER_PLACEHOLDER) {
+    const write = (file, value) => writeFile(join(work, file), `${JSON.stringify(value, null, 2)}\n`);
+    await write("personal.gen3.json", personalOf(OWNER_PLACEHOLDER, DISPLAY_NAME_PLACEHOLDER));
+    await write("modules.manifest.json", { personal_generation: "gen3", owner: OWNER_PLACEHOLDER, module_slots: [] });
   }
   git(work, "init", "--quiet");
   git(work, "add", "--all");

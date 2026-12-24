@@ -1,9 +1,9 @@
 // Konformní test společného surfacu doctorů (decision 0118).
 //
-// Tímhle musí projít KAŽDÝ doctor — root v kořeni Conglomerate, doctor Organizace
-// i personalspace doctor běžící samostatně na Buddy VPS. Bez něj je surface jen
-// próza: každý producent by si „v3 report" vyložil po svém a root by se to dozvěděl
-// až v okamžiku, kdy na tom závisí brána.
+// Tímhle musí projít KAŽDÝ doctor — root v kořeni Lazuria, doctor Organizace
+// i personalspace doctor běžící samostatně, v samostatném checkoutu nebo v Lazurio
+// Folderu. Bez něj je surface jen próza: každý producent by si „v3 report" vyložil
+// po svém a root by se to dozvěděl až v okamžiku, kdy na tom závisí brána.
 //
 // CLI:
 //   bun scripts/doctor-conformance.mjs -- <command> [args...]

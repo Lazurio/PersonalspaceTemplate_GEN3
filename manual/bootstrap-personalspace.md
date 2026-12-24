@@ -117,12 +117,25 @@ a nepřidávej `.env`, secrets, tokeny, OAuth/session data, runtime DB ani index
 ```text
 gh repo view <login>/<login>_GEN3 --json visibility --jq .visibility
 gh repo view <gbrain-repo> --json visibility --jq .visibility
-bun run check:instance
+bun run check:static-instance
+bun run doctor
 ```
 
 `<gbrain-repo>` je hodnota `gbrain.repository.github_repo`
-z `personal.gen3.json`. Obě kontroly musí vrátit `PRIVATE` a doctor musí
-skončit `Personalspace Doctor PASS`.
+z `personal.gen3.json`. Obě kontroly viditelnosti musí vrátit `PRIVATE`
+a `check:static-instance` musí projít. Doctor pak skončí jedním ze dvou
+správných výsledků:
+
+- `Personalspace Doctor: OK` (exit 0), když je `gbrain` CLI na PATH;
+- `Personalspace Doctor: INCOMPLETE` (exit 2), když na PATH není. Jediný řádek
+  `BLOCKED` je `gbrain.cli`. Tak to vyjde v Osobním Prostředí, kde Brain drží
+  Lazurio mimo PATH, i všude, kde CLI nikdo neinstaloval. Kvůli tomuto výsledku
+  nic nedoinstalovávej.
+
+`Personalspace Doctor: FAIL` nebo jiný řádek `BLOCKED` než `gbrain.cli` znamená,
+že založení hotové není: oprav, co řádek hlásí, a doctora spusť znovu.
+
+`bun run check:instance` spustí obojí najednou a zelený je jen s výsledkem `OK`.
 
 ## Co bootstrap kontroluje nad `personalspace/`
 
@@ -222,5 +235,6 @@ repa nepatří.
 - Owner repo i gbrain repo jsou na GitHubu private.
 - Checkout, login, remote a mount path se přesně shodují.
 - Personalspace i gbrain jsou nested repa bez `.gitmodules` a gitlinků.
-- `bun run check:instance` prošel.
+- `bun run check:static-instance` prošel a doctor skončil jedním ze dvou
+  správných výsledků z kroku 4.
 - Žádný secret ani runtime DB/index není trackovaný.
