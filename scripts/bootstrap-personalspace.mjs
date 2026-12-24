@@ -354,7 +354,6 @@ export async function bootstrapPersonalspace(options, {
   }
   console.log(`- Gbrain data repo: ${identity.gbrainRepo} (${gbrainInfo ? "private, existuje" : "bude vytvořeno jako private"})`);
   console.log(`- Gbrain software: ${GBRAIN_INSTALL_SOURCE}${options.installGbrain ? " (nainstaluje se CLI; aktivace zůstává owner gate)" : " (instalace CLI přeskočena)"}`);
-  console.log("- Buddy: bootstrap ho nezakládá; patří k Osobnímu Prostředí (Lazurio decision 0210) a Personalspace je plně validní i bez něj");
 
   if (!options.apply) {
     console.log("Dry-run dokončen. Pro provedení přidej --apply.");
@@ -456,8 +455,8 @@ export async function bootstrapPersonalspace(options, {
     : "  git push -u origin HEAD   # a otevři pull request do main svého Personalspace");
   console.log("\nGbrain data repo má vlastní necommitnutý .gitignore; zkontroluj a publikuj jej zvlášť.");
   console.log(`  git -C ${relative(personalspaceRoot, gbrainRoot) || "gbrain"} status --short`);
-  console.log("\nGbrain CLI není totéž co aktivovaný brain. Podle manual/bootstrap-personalspace.md");
-  console.log("vědomě zvol provider a search režim, potom spusť gbrain doctor --json.");
+  console.log("\nBrain v Osobním Prostředí instaluje a agentům připojuje Lazurio. Jinde ho aktivuj");
+  console.log("podle manual/bootstrap-personalspace.md, oddíl „Brain“.");
   return { applied: true, identity };
 }
 

@@ -38,9 +38,8 @@ __pycache__/
 # Super-repo ho nikdy netrackuje jako gitlink ani běžný adresář.
 gbrain/
 
-# Private secret-free profil Buddyho (<login>/<login>-buddy) je také nested
-# checkout. Bootstrap ho nevytváří, ale Personalspace s Buddym ho nesmí omylem
-# trackovat.
+# Private repo z volitelného bloku `buddy` (<login>/<login>-buddy) je také
+# nested checkout a nesmí se omylem trackovat.
 buddy/
 
 # Soukromé osobní moduly jsou Doctor-managed nested checkouty.

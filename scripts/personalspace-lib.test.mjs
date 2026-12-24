@@ -258,36 +258,31 @@ test("validátor přijme Buddyho v Osobním Prostředí (decision 0210)", () => 
   expect(validatePersonalState(personal, manifest)).toEqual([]);
 });
 
-test("validátor odmítne Buddyho na dedikované VPS i pole skončeného modelu (decision 0210)", () => {
-  // Přesně ten blok, který platil před 0210: Buddy na vlastní VPS, runtime
-  // z Resident distribuce a zákaz lokálního běhu.
+test("validátor odmítne Buddyho mimo Osobní Prostředí i pole, která do runtime nepatří (decision 0210)", () => {
   const { personal, manifest } = personalWithBuddy(personalEnvironmentBuddy({
     runtime: {
-      github_repo: "HumanAndMachines/Lazurio",
-      deployment_target: "owner-dedicated-personalspace-vps",
+      github_repo: "example/example-runtime",
+      deployment_target: "jine-misto",
       local_execution: "forbidden",
     },
   }));
   const failures = validatePersonalState(personal, manifest);
   expect(failures).toHaveLength(3);
   expect(failures.some((failure) => failure.startsWith("buddy.runtime.deployment_target musí být owner-personal-environment"))).toBe(true);
-  expect(failures.some((failure) => failure.startsWith("buddy.runtime.local_execution skončilo"))).toBe(true);
-  expect(failures.some((failure) => failure.startsWith("buddy.runtime.github_repo skončilo"))).toBe(true);
+  expect(failures.some((failure) => failure.startsWith("buddy.runtime.local_execution do bloku nepatří"))).toBe(true);
+  expect(failures.some((failure) => failure.startsWith("buddy.runtime.github_repo do bloku nepatří"))).toBe(true);
 });
 
-// Buddy GEN3 (Hermes Agent) skončil 2026-12-08. Dosavadní instance nesou blok
-// buddy.hermes dál; validátor ho přijme v jakémkoli tvaru a nic nekontroluje.
-for (const [name, hermes] of [
-  ["úplný blok z doby Buddyho GEN3", {
-    software_repo: "Lazurio/hermes-agent",
-    profile_format: "hermes-profile-distribution",
-    profile_path: "buddy",
-  }],
-  ["přímý upstream", { software_repo: "NousResearch/hermes-agent" }],
-  ["neúplný nebo jiný tvar", { profile_format: "anything", extra: true }],
+// Existující osobní repozitáře nesou v bloku i další pole. Kontrola jim kvůli
+// nim nesmí začít padat, ať mají jakýkoli tvar.
+for (const [name, extra] of [
+  ["objekt", { software_repo: "example/example-software", profile_path: "buddy" }],
+  ["prázdný objekt", {}],
+  ["text", "cokoli"],
+  ["null", null],
 ]) {
-  test(`pozůstatek buddy.hermes (${name}) se přijme a ignoruje`, () => {
-    const { personal, manifest } = personalWithBuddy(personalEnvironmentBuddy({ hermes }));
+  test(`další pole bloku buddy (${name}) se přijme a nekontroluje`, () => {
+    const { personal, manifest } = personalWithBuddy(personalEnvironmentBuddy({ extra }));
     expect(validatePersonalState(personal, manifest)).toEqual([]);
   });
 }
@@ -298,7 +293,6 @@ test("neúplný nebo cizí Buddy binding je vada, ne tichý průchod", () => {
   expect(partial).toContain("buddy.path musí být buddy");
   expect(partial).toContain("buddy.repository.github_repo musí být explicitní owner/repo");
   expect(partial.some((failure) => failure.startsWith("buddy.runtime.deployment_target"))).toBe(true);
-  expect(partial.some((failure) => failure.startsWith("buddy.hermes"))).toBe(false);
   expect(buddyStateIssues(personalEnvironmentBuddy({
     repository: { github_repo: "other/other-buddy", visibility: "private", mount_strategy: NESTED_REPO_STRATEGY },
   }), "example")).toEqual(["Buddy profile repo musí patřit vlastníkovi Personalspace"]);

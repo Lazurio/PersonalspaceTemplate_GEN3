@@ -1,92 +1,49 @@
-# Osobní napojení na externí aplikace (MCP/CLI)
+# Osobní napojení na externí aplikace
 
-Personalspace scope GEN3 standardu napojování na externí aplikace: osobní
-Gmail, kalendář, úložiště a další služby vlastníka se připojují **primárně
-lokálně definovaným MCP serverem nebo CLI nástrojem na dané mašině**. Nové
-napojení se nikdy nezřizuje přes ChatGPT/claude.ai konektor ani sdílený
-cloudový broker; už nainstalovaný konektor se používat smí a nový agent sám
-neinstaluje. Kanonický standard a per-provider runbooky drží Lazurio
-root (`manual/external-app-integrations.md`, `manual/integrations/`); tenhle
-manuál drží jen to, co je v osobním scope jinak.
+Osobní Gmail, kalendář, úložiště a další služby vlastníka jsou Integrace jeho
+Osobního Prostředí. Jak se Integrace připojuje a používá, drží oddíl Integrace
+v `AGENTS.md` Lazurio Folderu a `manual/working-here.md`; tento manuál drží
+jen to, co je v osobním prostoru navíc.
 
-## Proč lokálně
+## Jak se připojuje
 
-Identita a subscription harnessu (ChatGPT/Claude účet) se smí sdílet napříč
-mašinami vlastníka. Přístupy k externím aplikacím ne: cloudový konektor by
-osobní přihlášení roznesl na všechny mašiny včetně pracovních. Každá mašina
-drží vlastní OAuth granty a je samostatně revokovatelný přístup.
+- Každá Integrace má právě jednu cestu: nástroj z Nastavení → Nástroje, Executor
+  Prostředí, nebo Composio s vlastním účtem vlastníka. Co je připojené a kudy,
+  vypíše `lazurio integrations list --json`.
+- Připojuje vlastník sám na kartě Integrace v Lazuriu, osobním účtem. Agent mu
+  pošle odkaz na kartu; přihlášení je souhlas vlastníka.
+- Vlastní MCP server patří do Executoru Prostředí a jen na výslovný pokyn
+  vlastníka. Agent ho do nastavení Codexu ani Claude Code nezapisuje.
+- Konektory účtu ChatGPT nebo Claude nejsou cesta k Integraci.
 
-## Pravidla osobního scope
+## Pravidla osobního prostoru
 
-1. **Definice patří do user-level configu harnessu** — `~/.codex/config.toml`
-   pro Codex, user scope pro Claude Code (`claude mcp add --scope user`).
-   Osobní integrace se nezapisují do žádného org katalogu (`.mcp.json`
-   Organizace) a org agenti je nepoužívají.
-2. **Pojmenování `personal_<provider>`** (např. `personal_google`), aby se
-   osobní servery nikdy nepletly s org servery `<org_slug>_<provider>`.
-   Jeden účet do jedné session: osobní OAuth consent dokončuj vždy osobním
-   účtem, org consent org účtem.
-3. **Secrets a token custody:** OAuth client JSONy, env soubory a token
-   cache patří do gitignored `secrets/<provider>/<scope>/<purpose>` uvnitř
-   tohoto Personalspace (adresáře `0700`, soubory `0600`). Tool runtime
-   cesty (`~/.config/...`, `~/.google_workspace_mcp/...`) jsou jen cache,
-   ne custody source. Nikdy nic z toho necommituj ani neposílej chatem.
-4. **Výběr integrace žebříčkem:** oficiální MCP → oficiální CLI →
-   reviewnutý open-source s pinned verzí → browser fallback. Scraping a
-   cookie-session servery jsou zakázané i v osobním scope — ban osobního
-   účtu je pořád ban. Když MCP/CLI cesta chybí, použij browser fallback
-   nebo existující nainstalovaný konektor; nový konektor nezřizuj.
-5. **Izolace vůči Organizacím platí oběma směry.** Osobní data nepatří do
-   org workflow a org data se nečtou osobními přihlášeními. Když úkol
-   potřebuje org službu, řeš to v katalogu té Organizace, ne tady.
-6. **Buddy** používá osobní integrace pod účty a mandáty svého člověka;
-   custody tokenů zůstává v tomto Personalspace a v Osobním Prostředí, ve
-   kterém Buddy běží (Lazurio decision 0210), nikdy ve sdílené infrastruktuře
-   ani u třetí strany.
+1. **Izolace platí oběma směry.** Osobní data nepatří do práce Organizace
+   a data Organizace se nečtou osobním přihlášením. Když úkol potřebuje službu
+   Organizace, řeší se v jejím Prostředí.
+2. **Tajné údaje** patří do trezoru Prostředí. Nikdy je necommituj, neposílej
+   chatem ani nekopíruj na jiný počítač nebo do jiného Prostředí.
+3. **Buddy** používá osobní Integrace pod účty a mandáty svého člověka
+   (Lazurio decision 0210).
+4. **Zápis je vždy koncept.** Co agent vytvoří, musí jít vrátit a upravit.
+   Nevratný krok (odeslání, zveřejnění, smazání, přepis ostrého obsahu) udělá
+   až s výslovným souhlasem vlastníka.
 
-## Onboarding nové osobní integrace
+## Co udělené přihlášení znamená
 
-1. Vyber tvar podle žebříčku a per-provider runbooku v Lazurio rootu.
-2. Přidej server/CLI do user-level configu pod jménem `personal_<provider>`;
-   secret hodnoty jen přes jména env proměnných a custody cesty.
-3. OAuth consent dokonči v prohlížeči osobním účtem; ověř, že session patří
-   správnému účtu.
-4. Smoke test: čtení (výpis labelů, poslední události…) a zápis **na
-   jednorázovém cíli** (draft adresovaný sobě, scratch složka) — scopes
-   jsou defaultně read i write. Artefakt po ověření ukliď. Write agenta je
-   vždy Draft: co vytvoří, musí být vratné a editovatelné, a nevratnou
-   publikaci (odeslání, zveřejnění, mazání, přepis ostrého obsahu) dělá
-   vlastník nebo agent jen na jeho explicitní pokyn.
-5. Při vyřazení: odhlásit v harnessu, revokovat grant u poskytovatele,
-   smazat lokální cache. Closeout metadata-only.
+Kam je Prostředí přihlášené, tam dosáhne každý jeho agent. Potvrzování uvnitř
+jednoho nástroje není hranice vůči ostatním.
 
-## Co udělený grant znamená (a co approval mode neochrání)
+- Nevratná a drahá oprávnění (mazání, správa přístupů, administrace osobního
+  účtu) neuděluj vůbec. Neudělené oprávnění je jediná spolehlivá ochrana.
+- Novou Integraci ověř čtením a zápisem na jednorázovém cíli, třeba konceptem
+  adresovaným sobě, a artefakt po ověření ukliď.
+- Při vyřazení nebo podezření Integraci odpoj v Lazuriu a zruš přístup
+  i u poskytovatele.
 
-Udělený OAuth grant je **schopnost mašiny, ne jednoho agenta**. Token
-v lokálním úložišti může použít kterýkoli proces, který na něj dosáhne —
-CLI nástroj, Buddy, skript, jiný harness. Approval mode nebo permission
-pravidla jsou gate uvnitř jednoho harnessu, ne hranice vůči ostatním
-procesům na mašině.
+## Když něco nesedí
 
-Prakticky z toho plyne:
-
-- **Nevratné a drahé scopes neuděluj vůbec** (mazání, správa oprávnění,
-  admin operace nad osobním účtem). Neudělený scope je jediná spolehlivá
-  ochrana; ostatní vrstvy jsou procesní.
-- **Custody a revokace jsou skutečné hranice:** token store a env soubor
-  v `secrets/…` s módy `0700`/`0600`, revokace u poskytovatele při
-  podezření, per-machine granty (nikdy nekopírovat mezi mašinami).
-- **Buddy** používá tvoje osobní integrace pod tvými mandáty; na nevratné
-  operace platí stejné pravidlo Draft → Publikace jako pro Task Agenty.
-- CLI běžící v shellu není gatované MCP approvalem — allowlistuj jen čtecí
-  příkazy a nevratné operace potvrzuj vědomě.
-
-## Zpětná vazba je povinná
-
-Standard a runbooky jsou živý komunitní majetek HumanAndMachine — nikdo je
-denně nepřetestovává. Když se vlastník při instalaci zasekne nebo runbook
-neodpovídá realitě poskytovatele, agent pošle opravný PR na
-[`HumanAndMachines/Lazurio`](https://github.com/HumanAndMachines/Lazurio)
-(bez známého řešení aspoň issue).
-Upstream jde **jen generalizované, anonymizované poučení** — nikdy osobní
-kontext, jména účtů, obsah schránky ani cokoli z tohoto Personalspace.
+Obecnou chybu nebo zastaralý návod zapiš jako issue do
+[`Lazurio/LazurioPlatform`](https://github.com/Lazurio/LazurioPlatform).
+Repozitář je veřejný: patří tam jen zobecněné poučení, nikdy osobní kontext,
+jména účtů, obsah schránky ani cokoli z tohoto Personalspace.
