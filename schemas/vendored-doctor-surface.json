@@ -4,7 +4,9 @@
   "source": {
     "distribution": "embedded-compatibility-snapshot",
     "decision": "0118",
-    "snapshot": "doctor-surface-v3-2026-07-29"
+    "snapshot": "doctor-surface-v3-2026-12-13",
+    "repository": "https://github.com/HumanAndMachines/Lazurio",
+    "commit": "15d61b991f11f9c8778848244e9c1b9e8d979093"
   },
   "pin_status": "Snapshot obsahuje společný doctor v3 kontrakt včetně `children[].outcome = signalled` a bezpečného omezení deklarovaného `doctor.cwd` na mount. Až se společný surface změní, převezme se celý jako jeden reviewovaný celek; každá změna kteréhokoli ze čtyř souborů rozbije sha256 níž a shodí bránu. Snapshot se tady neopravuje po jednotlivých souborech, protože by vznikl tichý fork kontraktu.",
   "unused_here": "Sporné cesty jsou v tomhle repu spící: `runChildDoctor`, `buildAggregateReport` i `childDefectCheck` vlastní ROOT doctor a Personalspace doctor je vždycky potomek — žádná z nich se tu nevolá. Ověřitelné grepem: mimo samotný scripts/doctor-surface-lib.mjs se ta jména v repu nevyskytují.",
@@ -12,23 +14,24 @@
   "files": [
     {
       "path": "schemas/doctor-report.schema.json",
-      "source_path": "schemas/doctor-report.schema.json",
-      "sha256": "0bdf0184dcb7fb1a95e312c01cec448d0deaaebf0acc7bd09c3afa5ec4380036"
+      "source_path": "lazurio/schemas/doctor-report.schema.json",
+      "sha256": "73de615510628dddb6e361e5f2593692a74599c6d4d1113f86a70d8d3441f829"
     },
     {
       "path": "scripts/json-schema-mini.mjs",
-      "source_path": "scripts/json-schema-mini.mjs",
-      "sha256": "c08dc53c7ed945af5621ca2e102160f1c4a29bd8fd8e85c5440d39152e694dd6"
+      "source_path": "lazurio/runtime/json-schema-mini.mjs",
+      "sha256": "95d7f4564d981eb41b4aeabff042f683c56ba2945a2337be6aec73f8284e8ca0"
     },
     {
       "path": "scripts/doctor-surface-lib.mjs",
-      "source_path": "scripts/doctor-surface-lib.mjs",
-      "sha256": "0e5dd714e7506c28f5f4f62322a18b3ea7771bd41b4e32abbf0d8ce76a5c9b82"
+      "source_path": "lazurio/runtime/doctor-surface-lib.mjs",
+      "sha256": "7df92162be8997d7c360221a689ead13692c42c10842e0ef5d8a007f9a79ecc1"
     },
     {
       "path": "scripts/doctor-conformance.mjs",
-      "source_path": "scripts/doctor-conformance.mjs",
-      "sha256": "bd6cfe3f4acb934c27840e7ae157735e65a008a4e4abb7d65c8d51ea2a687355"
+      "source_path": null,
+      "source_note": "Zdrojové repo tento soubor už nenese; konformní test se udržuje tady.",
+      "sha256": "9433dfac16182fe17cb6a3833b7f7d29c8b39e409e9178ca867cf5773306a614"
     }
   ]
 }

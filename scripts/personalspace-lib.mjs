@@ -29,13 +29,9 @@ export const DOCTOR_COMMAND = Object.freeze(["bun", "scripts/doctor-personalspac
  */
 export const PERSONAL_MODULE_PORT_POOL = Object.freeze({ start: 23000, end: 23099 });
 /**
- * Buddy v Osobním Prostředí (Lazurio decision 0210). Buddy běží uvnitř
- * Osobního Prostředí svého člověka jako jeho součást, ne na vlastní Mašině.
- * Buddy GEN3 (Hermes Agent z forku `Lazurio/hermes-agent`) skončil 2026-12-08;
- * dnešní Buddy je Buddy GEN4 v Lazurio Platform, vlákno sdíleného T3 Code
- * v Osobním Prostředí. Personalspace o něm drží jen deklaraci a secret-free
- * profil v `buddy/`. Samostatný hostovaný Buddy na dedikované VPS a Resident
- * distribuce Buddyho skončily.
+ * Buddy běží v Osobním Prostředí svého člověka (Lazurio decision 0210).
+ * Personalspace o něm smí držet deklaraci (blok `buddy`) a private repo
+ * namountované v `buddy/`.
  */
 export const BUDDY_DEPLOYMENT_TARGET = "owner-personal-environment";
 
@@ -436,17 +432,13 @@ export function validatePersonalState(config, manifest, {
 }
 
 /**
- * Blok `buddy` podle Lazurio decision 0210. Deklaruje, že Buddy běží v Osobním
- * Prostředí vlastníka (`runtime.deployment_target`) a že jeho secret-free
- * profil leží v private repu vlastníka namountovaném v `buddy/`.
+ * Volitelný blok `buddy` podle Lazurio decision 0210. Deklaruje, že Buddy běží
+ * v Osobním Prostředí vlastníka (`runtime.deployment_target`) a že jeho
+ * secret-free repo patří vlastníkovi, je private a mountuje se do `buddy/`.
  *
- * Blok `buddy.hermes` je pozůstatek Buddyho GEN3 (skončil 2026-12-08).
- * Dosavadní instance ho nesou dál, proto se přijme v jakémkoli tvaru a nic
- * se z něj nečte ani nekontroluje.
- *
- * Pole skončeného modelu se odmítají, ne tiše přecházejí: deklarace, která by
- * dál tvrdila Buddyho na dedikované VPS, zákaz lokálního běhu nebo runtime
- * z Resident distribuce, by o Personalspace říkala něco, co už neplatí.
+ * Další pole bloku se přijmou v jakémkoli tvaru a nic se z nich nečte ani
+ * nekontroluje. Výjimka je `runtime`: `local_execution` a `github_repo` by
+ * o běhu Buddyho tvrdily něco, co neplatí, proto se odmítají.
  */
 export function buddyStateIssues(buddy, login) {
   if (!buddy || typeof buddy !== "object" || Array.isArray(buddy)) return ["buddy musí být objekt"];
@@ -472,14 +464,14 @@ export function buddyStateIssues(buddy, login) {
   }
   if (buddy.runtime?.local_execution !== undefined) {
     failures.push(
-      "buddy.runtime.local_execution skončilo s Lazurio decision 0210 (Buddy běží v Osobním Prostředí "
-      + "z Lazurio Folderu); pole odstraň",
+      "buddy.runtime.local_execution do bloku nepatří (Lazurio decision 0210: Buddy běží v Osobním "
+      + "Prostředí); pole odstraň",
     );
   }
   if (buddy.runtime?.github_repo !== undefined) {
     failures.push(
-      "buddy.runtime.github_repo skončilo s Lazurio decision 0210 (Resident distribuce Buddyho skončila); "
-      + "pole odstraň",
+      "buddy.runtime.github_repo do bloku nepatří (Lazurio decision 0210: Buddyho dodává Lazurio "
+      + "Platform); pole odstraň",
     );
   }
   return failures;

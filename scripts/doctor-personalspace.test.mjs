@@ -292,7 +292,7 @@ test("chybějící Buddy mount je fakt, ne vada", async () => {
   expect(check.not_applicable_reason).toBe("no_such_mount");
 });
 
-test("Buddy v Osobním Prostředí projde materializací, Buddy na dedikované VPS ne (decision 0210)", async () => {
+test("Buddy v Osobním Prostředí projde materializací, Buddy jinde ne (decision 0210)", async () => {
   const buddy = {
     slug: "vzorovy-buddy",
     gbrain_path: "gbrain",
@@ -303,32 +303,27 @@ test("Buddy v Osobním Prostředí projde materializací, Buddy na dedikované V
       mount_strategy: NESTED_REPO_STRATEGY,
     },
     runtime: { deployment_target: "owner-personal-environment" },
-    // Pozůstatek Buddyho GEN3 (skončil 2026-12-08), který dosavadní instance
-    // nesou dál: doctor ho přijme a nic z něj nekontroluje.
-    hermes: {
-      software_repo: "Lazurio/hermes-agent",
-      profile_format: "hermes-profile-distribution",
-      profile_path: "buddy",
-    },
+    // Další pole bloku doctor přijme a nic z nich nekontroluje.
+    extra: { software_repo: "example/example-software", profile_path: "buddy" },
   };
   const { cwd } = await fixture();
   await writeFile(join(cwd, "personal.gen3.json"), JSON.stringify(personalManifest({ buddy }), null, 2));
   const current = await runPersonalspaceDoctor({ cwd, commandRunner: stubRunCommand() });
   expect(byId(current, "personalspace.profile_materialization").status).toBe("ok");
 
-  // Blok, jak platil před 0210: doctor ho nesmí dál potvrzovat jako platný.
+  // Běh mimo Osobní Prostředí doctor nesmí potvrdit jako platný.
   await writeFile(join(cwd, "personal.gen3.json"), JSON.stringify(personalManifest({
     buddy: {
       ...buddy,
       runtime: {
-        github_repo: "HumanAndMachines/Lazurio",
-        deployment_target: "owner-dedicated-personalspace-vps",
+        github_repo: "example/example-runtime",
+        deployment_target: "jine-misto",
         local_execution: "forbidden",
       },
     },
   }), null, 2));
-  const retired = await runPersonalspaceDoctor({ cwd, commandRunner: stubRunCommand() });
-  const materialization = byId(retired, "personalspace.profile_materialization");
+  const elsewhere = await runPersonalspaceDoctor({ cwd, commandRunner: stubRunCommand() });
+  const materialization = byId(elsewhere, "personalspace.profile_materialization");
   expect(materialization.status).toBe("fail");
   expect(materialization.details).toHaveLength(3);
   expect(materialization.details.every((detail) => detail.includes("decision 0210"))).toBe(true);

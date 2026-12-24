@@ -4,22 +4,17 @@ Veřejný GitHub template pro jeden **privátní** Personalspace GEN3 člověka 
 AI kolegy. Tento distribuční repo vznikl clean-room publikací bez historie,
 PR refů a attached surfaces původního pracovního repa; auditní kontrakt drží
 [`manual/public-readiness-audit.md`](manual/public-readiness-audit.md).
-Personalspace funguje plnohodnotně bez Buddyho a owner bootstrap Buddyho
-nevytváří ani nespouští. Buddy patří k Osobnímu Prostředí (Lazurio decision
-0210) a v Osobním Prostředí svého člověka běží jako jeho součást, s pamětí
-v gbrainu nad vaultem tohoto Personalspace. Buddy GEN3 (Hermes Agent z forku
-`Lazurio/hermes-agent`) skončil 2026-12-08; dnešní Buddy je Buddy GEN4
-v Lazurio Platform, vlákno sdíleného T3 Code v Osobním Prostředí. Kdo Osobní Prostředí nemá, Buddyho nemá.
-Samostatný hostovaný Buddy na dedikované VPS, Resident distribuce Buddyho
-i chat přes Zulip skončily.
+Personalspace funguje plnohodnotně i bez Buddyho. Buddy patří k Osobnímu
+Prostředí (Lazurio decision 0210), kde běží jako vlákno Lazurio Chatu, s pamětí
+v Brainu nad vaultem tohoto Personalspace. Kdo Osobní Prostředí nemá, Buddyho
+nemá.
 
 Buddy je důvěryhodný osobní zástupce svého člověka. Mandáty jsou trvalé,
 scoped a odvolatelné; nový nebo širší mandát člověk potvrzuje v Dashboardu
 Lazurio účtem s čerstvým ověřením, mimo Osobní Prostředí, ve kterém Buddy
 běží (Lazurio decisions 0089 a 0180). Buddy si mandát sám nevydá ani
 nerozšíří; denní akce uvnitř platného mandátu nové potvrzení
-nepotřebují. Všechny přímé konverzace s Buddym jsou jedna konverzace napříč
-bublinou Lazuria a kanály, jako je Telegram. Spolu s pamětí patří do
+nepotřebují. Konverzace s Buddym je jedna a nekonečná. Spolu s pamětí patří do
 Personalspace; Lazurio ověřuje provoz a obnovitelnost Osobního Prostředí, ne
 obsah konverzací.
 
@@ -46,17 +41,16 @@ personalspace/<github-login>_GEN3
 
 ## Nejrychlejší bezpečná cesta
 
-Z kořene Lazuria spusť stejný Bun příkaz v macOS/Linux shellu
-i Windows PowerShellu:
+V Prostředí i na počítači s Lazuriem stačí `lazurio personalspace install` nebo
+Nastavení → Obsah Prostředí: Lazurio repo z template založí, naklonuje do
+Lazurio Folderu a spustí bootstrap níže.
+
+V Lazurio rootu ze zdrojového repa spusť z jeho kořene stejný Bun příkaz
+v macOS/Linux shellu i Windows PowerShellu:
 
 ```text
 bun run personalspace:create -- --display-name "<jméno>" --apply --install-gbrain
 ```
-
-Na Lazurio Environmentu stačí `lazurio personalspace install` (nebo Nastavení
-→ Obsah Environmentu v Launchpadu): Lazurio Platform repo z template založí,
-naklonuje do Lazurio Folderu a spustí tentýž bootstrap níže (bez
-`--install-gbrain`, instalace gbrain CLI zůstává volbou vlastníka).
 
 Pokud už repo z template existuje a je naklonované ve správném mountu, spusť
 uvnitř něj:
@@ -72,37 +66,30 @@ a mount path. Založí nebo připojí samostatné private
 `garrytan/gbrain`. Nepoužívá `.gitmodules` ani gitlinky.
 
 Pozn. k původu software: fork-of-record, ze kterého se gbrain konzumuje, je
-`Lazurio/gbrain` (fork toho upstreamu) — doctor na něj odkazuje ve své nápravě
-a Buddy v Osobním Prostředí bere gbrain z něj (Lazurio decision 0210).
+`Lazurio/gbrain` (fork toho upstreamu) — doctor na něj odkazuje ve své nápravě.
 Výchozí deklarace `gbrain.software.*` v template zatím drží upstream; validátor
 i veřejné Lazurio schema
 [`personal.gen3.schema.json`](https://github.com/HumanAndMachines/Lazurio/blob/main/lazurio/schemas/personal.gen3.schema.json)
 přijímají obě vazby.
 
-`--install-gbrain` instaluje gbrain CLI, ale záměrně za vlastníka nevolí
-embedding provider, search režim ani nákladový profil a neimportuje osobní
-data. Tyto owner-gated kroky navazují podle
-[`manual/bootstrap-personalspace.md`](manual/bootstrap-personalspace.md) a
-aktuálního upstream `INSTALL_FOR_AGENTS.md`.
-
-Bootstrap Buddy repo nevytváří, nepodporuje `--with-buddy` a manifest
-s blokem `buddy` odmítne přepsat. Jak Buddy v Osobním Prostředí souvisí
-s Personalspace a jak vypadá jeho blok v `personal.gen3.json`, popisuje
-sekce „Buddy v Osobním Prostředí“ v
+V Osobním Prostředí Brain instaluje a agentům připojuje Lazurio, takže
+`--install-gbrain` tam nepotřebuješ. Jinde instaluje jen gbrain CLI: embedding
+provider, search režim ani nákladový profil za vlastníka nevolí a osobní data
+neimportuje. Další kroky drží
 [`manual/bootstrap-personalspace.md`](manual/bootstrap-personalspace.md).
 
 ## Co kam patří
 
-- `personal.gen3.json` — vlastník, privacy hranice a repo kontrakty; výchozí
-  template nemá blok `buddy`, Personalspace s Buddym ho deklaruje.
+- `personal.gen3.json` — vlastník, privacy hranice a repo kontrakty; blok
+  `buddy` je volitelný a výchozí template ho nemá.
 - `personalspace.template.json` — veřejný marker původu a verze bootstrapu.
 - `modules.manifest.json` — owner-scoped sloty privátních osobních modulů
   a jejich `module_port_pool` (vyhrazený rozsah 23000–23099; osobní modul
   zakládá `lazurio module create personalspace/<slug>`).
 - `workspace/` — gitignored/nested privátní repozitáře osobních aplikací.
 - `gbrain/` — celý gitignored mount samostatného private Markdown data repa.
-- `buddy/` — gitignored mount private secret-free profilu Buddyho, jen když
-  vlastník Buddyho má.
+- `buddy/` — gitignored mount private repa z bloku `buddy`, jen když je
+  deklarované.
 - `manual/` — bootstrap, migrace a recovery.
 
 Existující instance, které historicky nasdílely repo jinému GitHub účtu,
@@ -161,8 +148,6 @@ ze kterého by šel surface naimportovat.
 
 Detailní postup a ruční fallback drží
 [`manual/bootstrap-personalspace.md`](manual/bootstrap-personalspace.md).
-Buddy přichází s Osobním Prostředím (Lazurio decision 0210); není skrytou
-funkcí tohoto bootstrapu.
 
 ## Licence
 

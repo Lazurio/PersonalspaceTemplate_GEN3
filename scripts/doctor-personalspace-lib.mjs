@@ -50,7 +50,6 @@ export const GH_AUTH_REMEDY = "Přihlas se jako vlastník: `gh auth login` a zno
  * fork bez uvedené provenience je nedohledatelný a člověk u konzole neví, čí
  * kód si instaluje.
  *
- * Buddy v Osobním Prostředí bere gbrain z tohoto forku (Lazurio decision 0210).
  * Výchozí `gbrain.software` šablony zatím deklaruje upstream; validátor i veřejné
  * Lazurio schema `personal.gen3.schema.json` přijímají obě vazby.
  */
